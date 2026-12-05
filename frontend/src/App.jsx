@@ -27,11 +27,23 @@ async function call(path, opts = {}) {
     return data;
 }
 
+const IMAGE_BASE = `${import.meta.env.BASE_URL}images/`;
+
+const topicImages = {
+    'sonli-ifoda': 'sonli_ifoda.jpg',
+    'harfli-ifoda': 'harfli_ifoda.jpg',
+    'tenglama-1': 'tenglama-1.jpg',
+    'tenglama-2': 'tenglama-2.jpg',
+    'tengsizlik-1': 'tengsizlik-1.jpg',
+    'tengsizlik-2': 'tengsizlik-2.jpg'
+};
+
 const levelNames = {
     easy: 'Oson',
     medium: 'O‘rta',
     hard: 'Qiyin'
 };
+
 
 export default function App() {
     const [user, setUser] = useState(null);
@@ -279,25 +291,40 @@ export default function App() {
     }
 
     function beginControlTest() {
-        const pool = chosenTopics.flatMap(id =>
-            ['easy', 'medium', 'hard'].flatMap(level =>
+        const shuffle = items => {
+            const result = [...items];
+            for (let i = result.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [result[i], result[j]] = [result[j], result[i]];
+            }
+            return result;
+        };
+
+        const quotas = count === 10
+            ? { easy: 3, medium: 4, hard: 3 }
+            : { easy: 5, medium: 5, hard: 5 };
+
+        const selected = ['easy', 'medium', 'hard'].flatMap(level => {
+            const pool = chosenTopics.flatMap(id =>
                 (questions[id]?.[level] || []).map(question => ({
                     ...question,
-                    topic: id
+                    topic: id,
+                    level
                 }))
-            )
-        );
+            );
 
-        const shuffled = [...pool].sort(() => Math.random() - 0.5);
-        const selected = shuffled.slice(0, Math.min(count, pool.length));
+            return shuffle(pool).slice(0, quotas[level]);
+        });
 
-        if (!selected.length) {
+        const finalQuestions = shuffle(selected);
+
+        if (!finalQuestions.length) {
             setErr('Tanlangan mavzularda savollar topilmadi.');
             return;
         }
 
         setErr('');
-        setCt(selected);
+        setCt(finalQuestions);
         setCi(0);
         setCa([]);
         setCr(null);
@@ -419,7 +446,7 @@ export default function App() {
             <div className="app">
                 <main className="auth-page">
                     <form className="auth-card" onSubmit={auth}>
-                        <div className="logo-icon">📚</div>
+                        <img className="header-logo" src={`${IMAGE_BASE}head.jpg`} alt="Dono Edu" />
                         <h1>Dono edu</h1>
                         <p>Bilim sari birgalikda!</p>
 
@@ -522,7 +549,7 @@ export default function App() {
         <div className="app">
             <header className="navbar">
                 <button className="logo" onClick={() => setPage('home')}>
-                    <span className="logo-icon">📚</span>
+                    <img className="header-logo" src={`${IMAGE_BASE}head.jpg`} alt="Dono Edu" />
                     <span>Dono <b>edu</b></span>
                 </button>
 
@@ -690,6 +717,11 @@ export default function App() {
                             </div>
 
                             <div className="hero-art">
+    <img
+        className="hero-logo-image"
+        src={`${IMAGE_BASE}head.jpg`}
+        alt="Dono Edu"
+    />
                                 <div className="art-circle" />
                                 <div className="book-illustration">
                                     <span style={{ fontSize: 85 }}>📖</span>
@@ -763,11 +795,13 @@ export default function App() {
                                             key={item.id}
                                         >
                                             <div className="card-top">
-                                                <div className="topic-icon">
-                                                    <span style={{ fontSize: 25 }}>
-                                                        {['➕', '🔤', '🟰', '📐', '📊', '🧮'][index % 6]}
-                                                    </span>
-                                                </div>
+                                                <div className="topic-image">
+    <img
+        src={`${IMAGE_BASE}${topicImages[item.id]}`}
+        alt={item.title}
+        loading="lazy"
+    />
+</div>
                                                 <span className="topic-number">
                                                     0{index + 1}
                                                 </span>
@@ -825,7 +859,12 @@ export default function App() {
 
                         <section className="control-test-page">
                             <div className="control-test-panel">
-                                <div className="teacher-settings-title">
+                                <img
+    className="control-test-image"
+    src={`${IMAGE_BASE}nazorat.jpg`}
+    alt="Nazorat ishi"
+/>
+<div className="teacher-settings-title">
                                     <span>📝</span>
                                     <h2>Nazorat ishi</h2>
                                 </div>
@@ -915,6 +954,27 @@ export default function App() {
                             <h2>{topic.title}</h2>
                             <p>Videoni tomosha qil va topshiriqlarni bajar.</p>
                         </div>
+
+                        {topic.id === 'sonli-ifoda' && (
+                            <div className="lesson-intro">
+                                <div className="intro-icon">💡</div>
+                                <div>
+                                    <h3>Sonli ifodada amallar tartibi</h3>
+                                    <p><strong>Qavslar kerakmi?</strong> Ha! Qavs ichidagi amallar birinchi bajariladi.</p>
+                                    <ol>
+                                        <li>Avval qavs ichidagi amallar bajariladi.</li>
+                                        <li>Ko‘paytirish va bo‘lish bajariladi.</li>
+                                        <li>Qo‘shish va ayirish bajariladi.</li>
+                                        <li>Bir xil darajadagi amallar chapdan o‘ngga bajariladi.</li>
+                                    </ol>
+                                    <h4>Misollar</h4>
+                                    <p><strong>1)</strong> 5 + 3 × 2 = 5 + 6 = <strong>11</strong></p>
+                                    <p><strong>2)</strong> (5 + 3) × 2 = 8 × 2 = <strong>16</strong></p>
+                                    <p><strong>3)</strong> 18 − 6 ÷ 2 = 18 − 3 = <strong>15</strong></p>
+                                    <p>Esda tut: qavs bo‘lsa, avval qavs ichini hisobla!</p>
+                                </div>
+                            </div>
+                        )}
 
                         {stage !== 'video' && (
                             <button
